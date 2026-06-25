@@ -1,7 +1,7 @@
 import { useShortlist } from "../context/ShortlistContext";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Heart, MapPin, Briefcase, BookOpen, Trash2, Star } from "lucide-react";
+import { Heart, MapPin, GraduationCap, BookOpen, Trash2, Star } from "lucide-react";
 
 const AVATAR_BG = [
   ["#d4cfc9","#b8b0a6"],["#c9cfd4","#a6b0b8"],["#cfd4cc","#adb8a8"],
@@ -18,6 +18,15 @@ function AvatarPlaceholder({ name }) {
       </span>
     </div>
   );
+}
+
+// ── matches ViewProfile / Interests formatHeight so "5-8" → "5'8" ──
+function formatHeight(raw) {
+  if (!raw) return "";
+  const [ft, inch] = String(raw).split("-");
+  if (!ft) return "";
+  if (inch !== undefined && inch !== "" && inch !== "0") return `${ft}'${inch}`;
+  return `${ft}`;
 }
 
 export default function Shortlist() {
@@ -76,12 +85,29 @@ export default function Shortlist() {
                     <h2 className="text-[1.05rem] font-bold text-[#1c1917] tracking-tight leading-tight m-0 mb-0.5 cursor-pointer hover:text-[#c2852a] transition-colors" style={{ fontFamily: "'Cormorant Garamond', serif" }} onClick={() => navigate(`/profile/${profile.id}`)}>
                       {profile.name}
                     </h2>
-                    <p className="text-[0.71rem] text-gray-400 font-normal m-0 mb-2.5">{profile.age} yrs{profile.height ? ` · ${profile.height}` : ""}</p>
+                    <p className="text-[0.71rem] text-gray-400 font-normal m-0 mb-2.5">
+                      {profile.age} yrs{formatHeight(profile.height) && ` · ${formatHeight(profile.height)}`}
+                    </p>
 
                     <div className="flex flex-col gap-1.5 mb-3">
-                      {profile.city && <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] overflow-hidden"><MapPin size={10} className="text-[#c2852a] flex-shrink-0" /><span className="whitespace-nowrap overflow-hidden text-ellipsis">{profile.city}{profile.country ? `, ${profile.country}` : ""}</span></div>}
-                      {profile.profession && <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] overflow-hidden"><Briefcase size={10} className="text-[#c2852a] flex-shrink-0" /><span className="whitespace-nowrap overflow-hidden text-ellipsis">{profile.profession}</span></div>}
-                      {profile.religion && <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] overflow-hidden"><BookOpen size={10} className="text-[#c2852a] flex-shrink-0" /><span className="whitespace-nowrap overflow-hidden text-ellipsis">{profile.religion}{profile.caste ? ` · ${profile.caste}` : ""}</span></div>}
+                      {profile.city && (
+                        <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] overflow-hidden">
+                          <MapPin size={10} className="text-[#c2852a] flex-shrink-0" />
+                          <span className="whitespace-nowrap overflow-hidden text-ellipsis">{profile.city}</span>
+                        </div>
+                      )}
+                      {profile.education && (
+                        <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] overflow-hidden">
+                          <GraduationCap size={10} className="text-[#c2852a] flex-shrink-0" />
+                          <span className="whitespace-nowrap overflow-hidden text-ellipsis">{profile.education}</span>
+                        </div>
+                      )}
+                      {profile.caste && (
+                        <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] overflow-hidden">
+                          <BookOpen size={10} className="text-[#c2852a] flex-shrink-0" />
+                          <span className="whitespace-nowrap overflow-hidden text-ellipsis">{profile.caste}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="h-px bg-[#f3efe9] mb-3" />

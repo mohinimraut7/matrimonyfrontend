@@ -452,7 +452,7 @@ function CheckboxOption({ label, checked, onChange }) {
   );
 }
 
-function SidebarContent({ t, maritalStatus, setMaritalStatus, minAge, setMinAge, maxAge, setMaxAge, religions, setReligions, cities, setCities, professions, setProfessions, workingFilter, setWorkingFilter, clearAll, toggleArr, MARITAL_OPTIONS, RELIGION_OPTIONS, CITY_OPTIONS, PROFESSION_OPTIONS, WORKING_OPTIONS }) {
+function SidebarContent({t,maritalStatus,setMaritalStatus,minAge,setMinAge,maxAge,setMaxAge,castes,setCastes,cities,setCities,educations,setEducations,clearAll,toggleArr,MARITAL_OPTIONS,CASTE_OPTIONS,CITY_OPTIONS,EDUCATION_OPTIONS,}) {  
   return (
     <>
       <div className="flex justify-between items-center mb-[1.4rem]">
@@ -479,28 +479,41 @@ function SidebarContent({ t, maritalStatus, setMaritalStatus, minAge, setMinAge,
         <input type="range" min={18} max={50} value={maxAge} onChange={e => setMaxAge(Number(e.target.value))} className="w-full h-[2px] accent-[#c2852a] cursor-pointer" />
       </FilterSection>
 
-      <FilterSection title={t("matches.filterSections.religion")}>
-        {RELIGION_OPTIONS.map(opt => <CheckboxOption key={opt} label={t(`data.religion.${opt}`)} checked={religions.includes(opt)} onChange={() => toggleArr(setReligions, opt)} />)}
-      </FilterSection>
+      <FilterSection title={t("matches.filterSections.caste")}>
+  {CASTE_OPTIONS.map((opt) => (
+    <CheckboxOption
+      key={opt}
+      label={t(`data.caste.${opt}`)}
+      checked={castes.includes(opt)}
+      onChange={() => toggleArr(setCastes, opt)}
+    />
+  ))}
+</FilterSection>
+
+<FilterSection title={t("matches.filterSections.education")}>
+  {EDUCATION_OPTIONS.map((opt) => (
+    <CheckboxOption
+      key={opt}
+      label={t(`data.education.${opt}`)}
+      checked={educations.includes(opt)}
+      onChange={() => toggleArr(setEducations, opt)}
+    />
+  ))}
+</FilterSection>
 
       <FilterSection title={t("matches.filterSections.city")} defaultOpen={false}>
         {CITY_OPTIONS.map(opt => <CheckboxOption key={opt} label={t(`data.city.${opt}`)} checked={cities.includes(opt)} onChange={() => toggleArr(setCities, opt)} />)}
       </FilterSection>
 
-      <FilterSection title={t("matches.filterSections.profession")} defaultOpen={false}>
-        {PROFESSION_OPTIONS.map(opt => <CheckboxOption key={opt} label={t(`data.profession.${opt}`)} checked={professions.includes(opt)} onChange={() => toggleArr(setProfessions, opt)} />)}
-      </FilterSection>
+     
 
-      <FilterSection title={t("matches.filterSections.workingStatus")} defaultOpen={false}>
-        {["Working", "Not working"].map(opt => <CheckboxOption key={opt} label={t(`data.working.${opt}`)} checked={workingFilter === opt} onChange={() => setWorkingFilter(prev => prev === opt ? "" : opt)} />)}
-      </FilterSection>
+    
     </>
   );
 }
 
 function formatDisplayName(name) {
   if (!name) return "";
-  // Split on camelCase e.g. "rohanRane" → "Rohan Rane"
   const spaced = name.replace(/([a-z])([A-Z])/g, "$1 $2");
   // Capitalize first letter of each word
   return spaced
@@ -522,29 +535,25 @@ export default function Matches() {
   const [maritalStatus, setMaritalStatus] = useState([]);
   const [minAge, setMinAge] = useState(22);
   const [maxAge, setMaxAge] = useState(35);
-  const [religions, setReligions] = useState([]);
   const [cities, setCities] = useState([]);
-  const [professions, setProfessions] = useState([]);
-  const [workingFilter, setWorkingFilter] = useState("");
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+const [castes, setCastes] = useState([]);
+const [educations, setEducations] = useState([]);  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
 
   const MARITAL_OPTIONS = Object.keys(t("data.maritalStatus", { returnObjects: true }));
-  const RELIGION_OPTIONS = Object.keys(t("data.religion", { returnObjects: true }));
   const CITY_OPTIONS = Object.keys(t("data.city", { returnObjects: true }));
-  const PROFESSION_OPTIONS = Object.keys(t("data.profession", { returnObjects: true }));
-  const WORKING_OPTIONS = Object.keys(t("data.working", { returnObjects: true }));
+  const CASTE_OPTIONS = Object.keys(t("data.caste", { returnObjects: true }));
+  const EDUCATION_OPTIONS = Object.keys(t("data.education", { returnObjects: true }));
 
   const toggleArr = (setArr, val) => setArr(prev => prev.includes(val) ? prev.filter(x => x !== val) : [...prev, val]);
 
   const clearAll = () => {
     setMaritalStatus([]); setMinAge(18); setMaxAge(50);
-    setReligions([]); setCities([]); setProfessions([]);
-    setWorkingFilter(""); setSearch("");
+    setCastes([]); setCities([]);setEducations([]);
+    setSearch("");
   };
 
-  const activeFilterCount = maritalStatus.length + religions.length + cities.length + professions.length + (workingFilter ? 1 : 0);
-
+const activeFilterCount = maritalStatus.length + castes.length + cities.length + educations.length;
 
   // ✅ Fetch real users from API
  useEffect(() => {
@@ -559,26 +568,42 @@ export default function Matches() {
     const currentUserId = currentUser?.id; 
 
     const mapped = users
-      .filter(u => u._id !== currentUserId) // ✅ Exclude own profile
-      .map(u => ({
-        id:            u._id,
-        name: (u.firstName && u.lastName)
-        ? `${u.firstName.charAt(0).toUpperCase() + u.firstName.slice(1).toLowerCase()} ${u.lastName.charAt(0).toUpperCase() + u.lastName.slice(1).toLowerCase()}`
-        : u.fullName || u.userName,       
-        age:           u.dob ? Math.floor((new Date() - new Date(u.dob)) / 31557600000) : null,
-        height:        u.height || "",
-        photo:         u.photos?.[0] || null,
-        city:          u.currentCity || u.city || "",
-        country:       u.country || "",
-        profession:    u.occupation || u.profession || "",
-        religion:      u.religion || "",
-        caste:         u.caste || "",
-        maritalStatus: u.maritalStatus || "",
-        working:       u.employmentType ? "Working" : "Not working",
-      }));
+  .filter((u) => u._id !== currentUserId) // Exclude own profile
+  .map((u) => ({
+    id: u._id,
 
-    setAllProfiles(mapped);
-    setResults(mapped);
+    name:
+      u.firstName && u.lastName
+        ? `${u.firstName.charAt(0).toUpperCase() + u.firstName.slice(1).toLowerCase()} ${u.lastName.charAt(0).toUpperCase() + u.lastName.slice(1).toLowerCase()}`
+        : u.fullName || u.userName,
+
+    age: u.dob
+      ? Math.floor((new Date() - new Date(u.dob)) / 31557600000)
+      : null,
+
+    height: u.height || "",
+
+    photo: u.photos?.[0] || null,
+
+    city: u.currentCity || u.city || "",
+
+    country: u.country || "",
+
+    // ✅ Education
+    education: u.education || "",
+
+    // ✅ Caste (show custom caste if "Other")
+    caste:
+      u.caste === "Other" || u.caste === "इतर"
+        ? u.customCaste || "Other"
+        : u.caste || "",
+
+    maritalStatus: u.maritalStatus || "",
+
+  }));
+
+setAllProfiles(mapped);
+setResults(mapped);
   } catch (err) {
     console.error("Failed to fetch users:", err);
   } finally {
@@ -594,10 +619,13 @@ export default function Matches() {
     let f = [...allProfiles];
     if (search)               f = f.filter(p => p.name?.toLowerCase().includes(search.toLowerCase()));
     if (maritalStatus.length) f = f.filter(p => maritalStatus.includes(p.maritalStatus));
-    if (religions.length)     f = f.filter(p => religions.includes(p.religion));
-    if (cities.length)        f = f.filter(p => cities.includes(p.city));
-    if (professions.length)   f = f.filter(p => professions.includes(p.profession));
-    if (workingFilter)        f = f.filter(p => p.working === workingFilter);
+if (castes.length) {
+  f = f.filter((p) => castes.includes(p.caste));
+}
+
+if (educations.length) {
+  f = f.filter((p) => educations.includes(p.education));
+}    if (cities.length)        f = f.filter(p => cities.includes(p.city));
     // f = f.filter(p => p.age >= minAge && p.age <= maxAge);
 
     f = f.filter(p => p.age === null || (p.age >= minAge && p.age <= maxAge));
@@ -605,14 +633,14 @@ export default function Matches() {
     if (sortBy === "Age: Low to High")  f.sort((a, b) => a.age - b.age);
     else if (sortBy === "Age: High to Low") f.sort((a, b) => b.age - a.age);
     setResults(f);
-  }, [search, maritalStatus, minAge, maxAge, religions, cities, professions, workingFilter, sortBy, allProfiles]);
+  }, [search,maritalStatus,minAge,maxAge,castes,cities,educations,sortBy,allProfiles,]);
 
   useEffect(() => {
     document.body.style.overflow = mobileFilterOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [mobileFilterOpen]);
 
-  const sidebarProps = { t, maritalStatus, setMaritalStatus, minAge, setMinAge, maxAge, setMaxAge, religions, setReligions, cities, setCities, professions, setProfessions, workingFilter, setWorkingFilter, clearAll, toggleArr, MARITAL_OPTIONS, RELIGION_OPTIONS, CITY_OPTIONS, PROFESSION_OPTIONS, WORKING_OPTIONS };
+  const sidebarProps = {t,maritalStatus,setMaritalStatus,minAge,setMinAge,maxAge,setMaxAge,castes,setCastes,cities,setCities,educations,setEducations,clearAll,toggleArr,MARITAL_OPTIONS,CASTE_OPTIONS,CITY_OPTIONS,EDUCATION_OPTIONS,};
 
   return (
     <>
@@ -785,8 +813,8 @@ function ProfileCard({ profile: p, onView, connectLabel }) {
         <div className="flex flex-col gap-1.5 mb-3">
           {[
             { icon: <MapPin size={15} />,    text: `${p.city || "City not specified"} ${p.country || ""}` },
-            { icon: <Briefcase size={15} />, text: p.profession || "Not specified" },
-            { icon: <BookOpen size={15} />,  text: `${p.religion || "Religion not specified"} ${p.caste ? `· ${p.caste}` : ""}` },
+            { icon: <Briefcase size={15} />, text: p.education || "Education not specified" },
+            { icon: <BookOpen size={15} />, text: p.caste || "Caste not specified" },
           ].map(({ icon, text }, i) => (
             <div key={i} className="flex items-center gap-1.5 text-gray-500 text-[0.74rem]">
               <span className="text-[#c2852a] flex-shrink-0">{icon}</span>

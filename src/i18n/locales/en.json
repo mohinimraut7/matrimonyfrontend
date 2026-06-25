@@ -276,8 +276,8 @@
       "to": "to",
       "religion": "Religion",
       "city": "City",
-      "profession": "Profession",
-      "workingStatus": "Working Status"
+      "caste":"Caste",
+      "education":"Education"
     },
     "sort": {
       "newestFirst": "Newest First",
@@ -420,6 +420,7 @@
     "familyTitle": "Family Details",
     "partnerTitle": "Partner Preferences",
     "partnerDesc": "Description",
+    "mobile": "Mobile",
     "labels": {
       "dob": "Date of Birth",
       "height": "Height",
@@ -555,9 +556,8 @@
       "bodyType": "Body Type",
       "complexion": "Complexion",
       "mobile": "Mobile Number",
-      "mobilePh": "+91 98765 43210",
-      "about": "About Yourself",
-      "aboutPh": "Write a short bio about yourself, your interests, and what you are looking for..."
+      "mobilePh": "+91 98765 43210"
+      
     },
     "s2": {
       "motherTongue": "Mother Tongue",
@@ -580,19 +580,18 @@
       "birthCityPh": "City of birth",
       "gotraPh": "e.g. Kashyap, Bharadwaj",
       "caste": "Caste",
-      "castePh": "Enter your caste"
+      "castePh": "Enter your caste",
+      "customCaste": "Custom Caste",
+      "customCastePh": "Enter your caste"
     },
     "s3": {
       "fatherName": "Father's Name",
       "fatherOccupation": "Father's Occupation",
       "fatherDistrict": "District",
-      "fatherDistrictPh": "Father's District",
       "fatherTaluka": "Taluka",
       "fatherTalukaPh": "Father's Taluka",
       "fatherVillage": "Father's Village",
       "fatherVillagePh": "Mother's Village",
-      "fatherRelativeSurname": "Father's Relative Surname's ",
-      "fatherRelativeSurnamePh": "Mother's Relative Surname's ",
       "motherName": "Mother's Name",
       "motherOccupation": "Mother's Occupation",
       "motherDistrict": "District",
@@ -601,17 +600,21 @@
       "motherTalukaPh": "Mother's Taluka",
       "motherVillage": "Mother's Village",
       "motherVillagePh": "Mother's Village",
-      "motherRelativeSurname": "Mother's Relative Surname's ",
-      "motherRelativeSurnamePh": "Mother's Relative Surname's ",
       "siblings": "No. of Siblings",
-      "siblingsMarried": "Siblings Married?",
+      "siblingsMarried": "Sibling's Married?",
+      "siblingsMarriedPh":"Sibling's Married",
       "familyType": "Family Type",
       "familyValues": "Family Values",
       "familyStatus": "Family Status",
       "familyLocation": "Family Location / Native Place",
       "fatherNamePh": "Father's full name",
       "motherNamePh": "Mother's full name",
-      "familyLocationPh": "e.g. Pune, Maharashtra"
+      "relativeSurname":"Relative's Surname",
+      "relativeSurnamePh":"Relative's Surname",
+      "familyLocationPh": "e.g. Pune, Maharashtra",
+      "diet": "Diet",
+      "customCaste": "Custom Caste",
+      "customCastePh": "Enter your caste"
     },
     "s4": {
       "education": "Highest Education",
@@ -626,7 +629,9 @@
       "collegePh": "Name of institution",
       "occupationPh": "e.g. Software Engineer, Doctor",
       "companyPh": "Where do you work?",
-      "workLocationPh": "City where you work"
+      "workLocationPh": "City where you work",
+      "about": "About Yourself",
+      "aboutPh": "Write a short bio about yourself, your interests, and what you are looking for..."
     },
     "s5": {
       "diet": "Diet",
@@ -685,49 +690,48 @@
       "uploaded": "Document uploaded",
       "privacyNote": "🔒 Your ID is encrypted and never shared with other users."
     },
-    "options": {
-  "casteByReligion": {
-    "Hindu": [
-      "96 Kuli Maratha",
-      "Agri",
-      "Ahir",
-      "Bhandari",
-      "Brahmin - Chitpavan (Koknastha)",
-      "Brahmin - Deshastha",
-      "Brahmin - Karhade",
-      "Brahmin - Saraswat",
-      "Brahmin - Other",
-      "CKP (Chandraseniya Kayastha Prabhu)",
-      "Chambhar",
-      "Dhangar",
-      "Gavli",
-      "Gujar",
-      "Hatkar",
-      "Kasar",
-      "Koli",
-      "Komti",
-      "Kunbi",
-      "Lingayat",
-      "Mahar",
-      "Mali",
-      "Mang",
-      "Maratha",
-      "Matang",
-      "Nhavi",
-      "Patil",
-      "Prabhu",
-      "Rajput",
-      "Ramoshi",
-      "Shimpi",
-      "Sonar",
-      "Sutar",
-      "Teli",
-      "Vanjari",
-      "Vaishya",
-      "Wani",
-      "Other"
-    ]
-  },
+    "options": {  
+"caste": [
+  "96 Kuli Maratha",
+  "Agri",
+  "Ahir",
+  "Bhandari",
+  "Brahmin - Chitpavan (Koknastha)",
+  "Brahmin - Deshastha",
+  "Brahmin - Karhade",
+  "Brahmin - Saraswat",
+  "Brahmin - Other",
+  "CKP (Chandraseniya Kayastha Prabhu)",
+  "Chambhar",
+  "Dhangar",
+  "Gavli",
+  "Gujar",
+  "Hatkar",
+  "Kasar",
+  "Koli",
+  "Komti",
+  "Kunbi",
+  "Lingayat",
+  "Mahar",
+  "Mali",
+  "Mang",
+  "Maratha",
+  "Matang",
+  "Nhavi",
+  "Patil",
+  "Prabhu",
+  "Rajput",
+  "Ramoshi",
+  "Shimpi",
+  "Sonar",
+  "Sutar",
+  "Teli",
+  "Vanjari",
+  "Vaishya",
+  "Wani",
+  "Other"
+],
+
   "religiousPractice": [
     "Not Religious",
     "Moderately Religious",
@@ -758,7 +762,7 @@
   "education": ["High School","Diploma","Bachelor's Degree","Master's Degree","MBA","MBBS / MD","PhD / Doctorate","CA / CS / CFA","Other"],
   "employmentType": ["Private Sector","Government / PSU","Business / Self-Employed","Defence","Not Working","Student"],
   "income": ["No Income","Below 2 Lakh","2–5 Lakh","5–10 Lakh","10–20 Lakh","20–30 Lakh","30–50 Lakh","50 Lakh – 1 Cr","Above 1 Cr"],
-  "diet": ["Vegetarian","Non-Vegetarian","Eggetarian","Vegan","Jain"],
+  "diet": ["Vegetarian","Non-Vegetarian","Eggetarian","Vegan"],
   "smoking": ["Non Smoker","Occasional","Regular"],
   "drinking": ["Non Drinker","Occasional","Regular"],
   "fitness": ["Very Active","Active","Moderately Active","Not Active"],
@@ -767,7 +771,7 @@
   "partnerMaritalStatus": ["Single","Divorced","Widowed","Any"],
   "partnerReligion": ["Hindu","Muslim","Christian","Sikh","Any","Other"],
   "partnerCaste": ["Same Caste","Any Caste","Open to All"],
-  "partnerEducation": ["Any","Graduate & Above","Post Graduate & Above","Doctorate"],
+  "partnerEducation": ["High School","Diploma","Bachelor's Degree","Master's Degree","MBA","MBBS / MD","PhD / Doctorate","CA / CS / CFA","Other"],
   "partnerIncome": ["No Preference","Above 2 Lakh","Above 5 Lakh","Above 10 Lakh","Above 20 Lakh"],
   "partnerLocation": ["Same City","Same State","Anywhere in India","Abroad OK","Any"],
   "partnerDiet": ["Vegetarian Only","Non-Veg OK","No Preference"],
@@ -779,36 +783,82 @@
     "yes": "Yes",
     "no": "No"
   },
-  "data": {
-    "city": {
-      "Pune": "Pune",
-      "Mumbai": "Mumbai",
-      "Nagpur": "Nagpur",
-      "Bangalore": "Bangalore"
-    },
-    "religion": {
-      "Hindu": "Hindu",
-      "Muslim": "Muslim",
-      "Christian": "Christian",
-      "Sikh": "Sikh"
-    },
-    "profession": {
-      "Software Engineer": "Software Engineer",
-      "UI Designer": "UI Designer",
-      "HR Executive": "HR Executive",
-      "Marketing Manager": "Marketing Manager",
-      "Architect": "Architect"
-    },
-    "working": {
-      "Working": "Working",
-      "Not working": "Not working"
-    },
-    "maritalStatus": {
-      "Never Married": "Never Married",
-      "Divorced": "Divorced",
-      "Widowed": "Widowed"
-    }
+  
+"data": {
+  "city": {
+    "Pune": "Pune",
+    "Mumbai": "Mumbai",
+    "Nagpur": "Nagpur",
+    "Bangalore": "Bangalore"
   },
+
+  "caste": {
+    "96 Kuli Maratha": "96 Kuli Maratha",
+    "Agri": "Agri",
+    "Ahir": "Ahir",
+    "Bhandari": "Bhandari",
+    "Brahmin - Chitpavan (Koknastha)": "Brahmin - Chitpavan (Koknastha)",
+    "Brahmin - Deshastha": "Brahmin - Deshastha",
+    "Brahmin - Karhade": "Brahmin - Karhade",
+    "Brahmin - Saraswat": "Brahmin - Saraswat",
+    "Brahmin - Other": "Brahmin - Other",
+    "CKP (Chandraseniya Kayastha Prabhu)": "CKP (Chandraseniya Kayastha Prabhu)",
+    "Chambhar": "Chambhar",
+    "Dhangar": "Dhangar",
+    "Gavli": "Gavli",
+    "Gujar": "Gujar",
+    "Hatkar": "Hatkar",
+    "Kasar": "Kasar",
+    "Koli": "Koli",
+    "Komti": "Komti",
+    "Kunbi": "Kunbi",
+    "Lingayat": "Lingayat",
+    "Mahar": "Mahar",
+    "Mali": "Mali",
+    "Mang": "Mang",
+    "Maratha": "Maratha",
+    "Matang": "Matang",
+    "Nhavi": "Nhavi",
+    "Patil": "Patil",
+    "Prabhu": "Prabhu",
+    "Rajput": "Rajput",
+    "Ramoshi": "Ramoshi",
+    "Shimpi": "Shimpi",
+    "Sonar": "Sonar",
+    "Sutar": "Sutar",
+    "Teli": "Teli",
+    "Vanjari": "Vanjari",
+    "Vaishya": "Vaishya",
+    "Wani": "Wani",
+    "Other": "Other"
+  },
+
+  "education": {
+    "High School": "High School",
+    "Diploma": "Diploma",
+    "Bachelor's Degree": "Bachelor's Degree",
+    "Master's Degree": "Master's Degree",
+    "MBA": "MBA",
+    "BE/B.Tech": "BE/B.Tech",
+    "ME/M.Tech": "ME/M.Tech",
+    "MBBS": "MBBS",
+    "BDS": "BDS",
+    "CA": "CA",
+    "CS": "CS",
+    "PhD": "PhD",
+    "Other": "Other"
+  },
+
+  
+
+  "maritalStatus": {
+    "Single": "Single",
+    "Divorced": "Divorced",
+    "Widowed": "Widowed"
+  }
+},
+
+
   "kundali": {
     "title": "Kundali Matching",
     "subtitle": "Check horoscope compatibility between bride and groom using the traditional Ashta-Koota system.",

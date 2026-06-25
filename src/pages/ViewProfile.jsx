@@ -351,7 +351,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   MapPin, Briefcase, GraduationCap, Heart, ArrowLeft,
-  Star, CheckCircle, User, Home, BookOpen, Leaf, Users
+  Star, User, Users, Phone
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShortlist } from "../context/ShortlistContext";
@@ -449,88 +449,54 @@ export default function ViewProfile() {
           id:              u._id,
           name: (u.firstName && u.lastName)
             ? `${u.firstName.charAt(0).toUpperCase() + u.firstName.slice(1).toLowerCase()} ${u.lastName.charAt(0).toUpperCase() + u.lastName.slice(1).toLowerCase()}`
-            : u.fullName || u.userName,          
+            : u.fullName || u.userName,
           age:             u.dob ? Math.floor((new Date() - new Date(u.dob)) / 31557600000) : null,
           dob:             u.dob ? new Date(u.dob).toLocaleDateString("en-IN") : "",
-          height: u.height || "",
-          weight: u.weight || "",
-          bodyType:        u.bodyType || "",
+          height:          u.height || "",
+          weight:          u.weight || "",
           complexion:      u.complexion || "",
           gender:          u.gender || "",
           maritalStatus:   u.maritalStatus || "",
-          profileFor:      u.profileFor || "",
           mobile:          u.mobile || "",
           about:           u.about || "",
           photo:           u.photos?.[0] || null,
           // Location
           city:            u.currentCity || "",
           currentState:    u.currentState || "",
-          country:         u.country || "",
-          motherTongue:    u.motherTongue || "",
-          nationality:     u.nationality || "",
           district:        u.district || "",
           taluka:          u.taluka || "",
           pincode:         u.pincode || "",
-          // Astrology
+          // Birth details
           birthCity:       u.birthCity || "",
           birthTime:       u.birthTime || "",
-          rashi:           u.rashi || "",
-          nakshatra:       u.nakshatra || "",
-          gotra:           u.gotra || "",
-          manglik:         u.manglik || "",
-          // Religion
-          religion:        u.religion || "",
+          // Caste
           caste:           u.caste || "",
-          subCaste:        u.subCaste || "",
-          casteNoBar:      u.casteNoBar || "",
-          religiousPractice: u.religiousPractice || "",
-          community:       u.community || "",
           // Family
           fatherName:      u.fatherName || "",
           fatherOccupation: u.fatherOccupation || "",
           motherName:      u.motherName || "",
           motherOccupation: u.motherOccupation || "",
           familyType:      u.familyType || "",
-          familyValues:    u.familyValues || "",
-          familyStatus:    u.familyStatus || "",
-          familyLocation:  u.familyLocation || "",
-          fatherVillage:          u.fatherVillage || "",
-          fatherRelativeSurname: u.fatherRelativeSurname || "",
-          motherVillage:          u.motherVillage || "",
-          motherRelativeSurname: u.motherRelativeSurname || "",
-          siblings: u.siblings || "",
+          fatherVillage:   u.fatherVillage || "",
+          motherVillage:   u.motherVillage || "",
+          relativeSurname: u.relativeSurname || "",
+          siblings:        u.siblings || "",
           siblingsMarried: u.siblingsMarried || "",
           // Education & Career
           education:       u.education || "",
           fieldOfStudy:    u.fieldOfStudy || "",
-          college:         u.college || "",
           employmentType:  u.employmentType || "",
-          occupation:      u.occupation || "",
-          company:         u.company || "",
           income:          u.income || "",
           workLocation:    u.workLocation || "",
           // Lifestyle
           diet:            u.diet || "",
-          smoking:         u.smoking || "",
-          drinking:        u.drinking || "",
-          fitness:         u.fitness || "",
-          hobbies:         Array.isArray(u.hobbies) ? u.hobbies.join(", ") : u.hobbies || "",
-          languages:       Array.isArray(u.languages) ? u.languages.join(", ") : u.languages || "",
-          vehicle:         u.vehicle || "",
-          property:        u.property || "",
           // Partner preferences
           partnerAgeMin:   u.partnerAgeMin || "",
           partnerAgeMax:   u.partnerAgeMax || "",
           partnerHeightMin: u.partnerHeightMin || "",
           partnerHeightMax: u.partnerHeightMax || "",
           partnerMaritalStatus: u.partnerMaritalStatus || "",
-          partnerReligion: u.partnerReligion || "",
-          partnerCaste:    u.partnerCaste || "",
           partnerEducation: u.partnerEducation || "",
-          partnerIncome:   u.partnerIncome || "",
-          partnerLocation: u.partnerLocation || "",
-          partnerDiet:     u.partnerDiet || "",
-          partnerManglik:  u.partnerManglik || "",
           partnerDesc:     u.partnerDesc || "",
           preferredSurname: u.preferredSurname || "",
         });
@@ -593,7 +559,6 @@ export default function ViewProfile() {
                 }
                 <div className="absolute inset-0"
                   style={{ background: "linear-gradient(to top, rgba(28,25,23,0.28) 0%, transparent 50%)" }} />
-                
               </div>
 
               {/* Name strip */}
@@ -604,17 +569,12 @@ export default function ViewProfile() {
                 </h1>
                 <div className="flex items-center gap-1 text-white/55 text-[0.78rem]">
                   <MapPin size={12} />
-                  <span>{[profile.city, profile.currentState, profile.country].filter(Boolean).join(", ")}</span>
+                  <span>{[profile.city, profile.currentState].filter(Boolean).join(", ")}</span>
                 </div>
               </div>
 
               {/* Tag pills */}
               <div className="flex flex-wrap gap-1.5 px-5 pt-4">
-                {profile.religion && (
-                  <span className="px-3 py-1 rounded-full text-[0.7rem] font-medium border bg-[#fdf3e3] text-[#c2852a] border-[#e8c98a]">
-                    {profile.religion}
-                  </span>
-                )}
                 {profile.diet && (
                   <span className="px-3 py-1 rounded-full text-[0.7rem] font-medium border bg-green-50 text-green-600 border-green-200">
                     {profile.diet}
@@ -623,11 +583,6 @@ export default function ViewProfile() {
                 {profile.maritalStatus && (
                   <span className="px-3 py-1 rounded-full text-[0.7rem] font-medium border bg-blue-50 text-blue-600 border-blue-200">
                     {profile.maritalStatus}
-                  </span>
-                )}
-                {profile.motherTongue && (
-                  <span className="px-3 py-1 rounded-full text-[0.7rem] font-medium border bg-purple-50 text-purple-600 border-purple-200">
-                    {profile.motherTongue}
                   </span>
                 )}
               </div>
@@ -648,7 +603,7 @@ export default function ViewProfile() {
                       hasSentInterest(profile.id)
                         ? t("viewProfile.interestSent")
                         : t("viewProfile.sendInterest")
-                    }                
+                    }
                   </button>
 
                 <button
@@ -664,7 +619,7 @@ export default function ViewProfile() {
                       isShortlisted(profile.id)
                         ? t("viewProfile.shortlisted")
                         : t("viewProfile.shortlist")
-                    }                
+                    }
                </button>
               </div>
             </div>
@@ -680,169 +635,110 @@ export default function ViewProfile() {
               </SectionCard>
             )}
 
+         
             {/* Basic Details */}
             <SectionCard icon={<User size={14} />} title={t("viewProfile.basicDetailsTitle")}>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-              <DetailItem label={t("viewProfile.labels.dob")}           value={profile.dob} />
-              <DetailItem label={t("viewProfile.labels.height")} value={formatHeight(profile.height)} />
-              <DetailItem label={t("viewProfile.labels.weight")} value={formatWeight(profile.weight)} />
-              <DetailItem label={t("viewProfile.labels.bodyType")}      value={profile.bodyType} />
-              <DetailItem label={t("viewProfile.labels.complexion")}    value={profile.complexion} />
-              <DetailItem label={t("viewProfile.labels.maritalStatus")} value={profile.maritalStatus} />
-              <DetailItem label={t("viewProfile.labels.profileFor")}    value={profile.profileFor} />
-              <DetailItem label={t("viewProfile.labels.motherTongue")}  value={profile.motherTongue} />
-              <DetailItem label={t("viewProfile.labels.nationality")}   value={profile.nationality} />
-              <DetailItem label={t("viewProfile.labels.mobile")}        value={profile.mobile} />
-              <DetailItem label={t("viewProfile.labels.city")}          value={profile.city} />
-              <DetailItem label={t("viewProfile.labels.currentState")}  value={profile.currentState} />
-              <DetailItem label={t("viewProfile.labels.country")}       value={profile.country} />  
-              <DetailItem label={t("viewProfile.labels.district")} value={profile.district} />
-              <DetailItem label={t("viewProfile.labels.taluka")} value={profile.taluka} />
-              <DetailItem label={t("viewProfile.labels.pincode")} value={profile.pincode} />     
-              <DetailItem label={t("viewProfile.labels.caste")} value={profile.caste}/>   
+                <DetailItem label={t("viewProfile.labels.dob")}           value={profile.dob} />
+                <DetailItem label={t("viewProfile.labels.height")}       value={formatHeight(profile.height)} />
+                <DetailItem label={t("viewProfile.labels.weight")}       value={formatWeight(profile.weight)} />
+                <DetailItem label={t("viewProfile.labels.complexion")}   value={profile.complexion} />
+                <DetailItem label={t("viewProfile.labels.maritalStatus")} value={profile.maritalStatus} />
+                <DetailItem label={t("viewProfile.labels.city")}         value={profile.city} />
+                <DetailItem label={t("viewProfile.labels.currentState")} value={profile.currentState} />
+                <DetailItem label={t("viewProfile.labels.district")}     value={profile.district} />
+                <DetailItem label={t("viewProfile.labels.taluka")}       value={profile.taluka} />
+                <DetailItem label={t("viewProfile.labels.pincode")}      value={profile.pincode} />
+                <DetailItem label={t("viewProfile.labels.caste")}        value={profile.caste} />
+                <DetailItem label={t("viewProfile.labels.birthCity")} value={profile.birthCity} />
+                  <DetailItem
+                    label={t("viewProfile.labels.birthTime")}
+                    value={
+                      profile.birthTime
+                        ? (() => {
+                            let [hours, minutes] = profile.birthTime.split(":");
+                            hours = parseInt(hours, 10);
+                            const ampm = hours >= 12 ? "PM" : "AM";
+                            hours = hours % 12 || 12;
+                            return `${hours}:${minutes} ${ampm}`;
+                          })()
+                        : ""
+                    }
+                  />
               </div>
             </SectionCard>
 
-            {/* Astrology */}
-            {(profile.rashi || profile.nakshatra || profile.gotra || profile.manglik) && (
-              <SectionCard icon={<span className="text-sm">🔯</span>} title={t("viewProfile.astrologyTitle")}>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-                <DetailItem label={t("viewProfile.labels.birthCity")}  value={profile.birthCity} />
-                <DetailItem
-                  label={t("viewProfile.labels.birthTime")}
-                  value={
-                    profile.birthTime
-                      ? (() => {
-                          let [hours, minutes] = profile.birthTime.split(":");
-
-                          hours = parseInt(hours, 10);
-
-                          const ampm = hours >= 12 ? "PM" : "AM";
-
-                          hours = hours % 12 || 12;
-
-                          return `${hours}:${minutes} ${ampm}`;
-                        })()
-                      : ""
-                  }
-                />
-                <DetailItem label={t("viewProfile.labels.rashi")}      value={profile.rashi} />
-                <DetailItem label={t("viewProfile.labels.nakshatra")}  value={profile.nakshatra} />
-                <DetailItem label={t("viewProfile.labels.gotra")}      value={profile.gotra} />
-                <DetailItem label={t("viewProfile.labels.manglik")}    value={profile.manglik} />
-                </div>
-              </SectionCard>
-            )}
-
-            
-
+           
             {/* Professional */}
             <SectionCard icon={<Briefcase size={14} />} title={t("viewProfile.professionalTitle")}>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-                <DetailItem label={t("viewProfile.labels.occupation")}      value={profile.occupation} />
-                <DetailItem label={t("viewProfile.labels.employmentType")}  value={profile.employmentType} />
-                <DetailItem label={t("viewProfile.labels.company")}         value={profile.company} />
-                <DetailItem label={t("viewProfile.labels.annualIncome")}    value={profile.income} />
-                <DetailItem label={t("viewProfile.labels.workLocation")}    value={profile.workLocation} />
-              </div>
-            </SectionCard>
-
-            {/* Education */}
-            <SectionCard icon={<GraduationCap size={14} />} title={t("viewProfile.educationTitle")}>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-                <DetailItem label={t("viewProfile.labels.education")}    value={profile.education} />
+                <DetailItem label={t("viewProfile.labels.employmentType")} value={profile.employmentType} />
+                <DetailItem label={t("viewProfile.labels.annualIncome")}   value={profile.income} />
+                <DetailItem label={t("viewProfile.labels.workLocation")}   value={profile.workLocation} />
+                                <DetailItem label={t("viewProfile.labels.education")}    value={profile.education} />
                 <DetailItem label={t("viewProfile.labels.fieldOfStudy")} value={profile.fieldOfStudy} />
-                <DetailItem label={t("viewProfile.labels.college")}      value={profile.college} />
               </div>
             </SectionCard>
 
-            {/* Lifestyle */}
-            <SectionCard icon={<Leaf size={14} />} title={t("viewProfile.lifestyleTitle")}>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-                <DetailItem label={t("viewProfile.labels.diet")}     value={profile.diet} />
-                <DetailItem label={t("viewProfile.labels.smoking")}  value={profile.smoking} />
-                <DetailItem label={t("viewProfile.labels.drinking")} value={profile.drinking} />
-                <DetailItem label={t("viewProfile.labels.fitness")}  value={profile.fitness} />
-                <DetailItem label={t("viewProfile.labels.vehicle")}  value={profile.vehicle} />
-                <DetailItem label={t("viewProfile.labels.property")} value={profile.property} />
-              </div>
-              {profile.hobbies && (
-                <div className="mt-3">
-                  <p className="text-[0.67rem] font-bold tracking-[0.06em] uppercase text-gray-400 mb-2">{t("viewProfile.labels.hobbies")}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {profile.hobbies.split(", ").map(h => (
-                      <span key={h} className="px-3 py-1 rounded-full text-[0.72rem] font-medium bg-[#fdf3e3] text-[#c2852a] border border-[#e8c98a]">
-                        {h}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {profile.languages && (
-                <div className="mt-3">
-                  <p className="text-[0.67rem] font-bold tracking-[0.06em] uppercase text-gray-400 mb-2">{t("viewProfile.labels.languages")}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {profile.languages.split(", ").map(l => (
-                      <span key={l} className="px-3 py-1 rounded-full text-[0.72rem] font-medium bg-blue-50 text-blue-600 border border-blue-200">
-                        {l}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </SectionCard>
 
             {/* Family */}
             <SectionCard icon={<Users size={14} />} title={t("viewProfile.familyTitle")}>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-                <DetailItem label={t("viewProfile.labels.fatherName")}        value={profile.fatherName} />
-                <DetailItem label={t("viewProfile.labels.fatherOccupation")}  value={profile.fatherOccupation} />
-                <DetailItem label={t("viewProfile.labels.motherName")}        value={profile.motherName} />
-                <DetailItem label={t("viewProfile.labels.motherOccupation")}  value={profile.motherOccupation} />
-                <DetailItem label={t("viewProfile.labels.siblings")} value={profile.siblings}/>
-                <DetailItem label={t("viewProfile.labels.married")} value={profile.siblingsMarried} />
-                <DetailItem label={t("viewProfile.labels.familyType")}        value={profile.familyType} />
-                <DetailItem label={t("viewProfile.labels.familyValues")}      value={profile.familyValues} />
-                <DetailItem label={t("viewProfile.labels.familyStatus")}      value={profile.familyStatus} />
-                <DetailItem label={t("viewProfile.labels.familyLocation")}    value={profile.familyLocation} />
-                <DetailItem label={t("viewProfile.labels.fatherDistrict")} value={profile.fatherDistrict} />
-                <DetailItem label={t("viewProfile.labels.fatherTaluka")} value={profile.fatherTaluka} />
-                <DetailItem label={t("viewProfile.labels.fatherVillage")} value={profile.fatherVillage} />
-                <DetailItem label={t("viewProfile.labels.fatherRelativeSurname")} value={profile.fatherRelativeSurname} />
-                <DetailItem label={t("viewProfile.labels.motherDistrict")} value={profile.motherDistrict} />
-                <DetailItem label={t("viewProfile.labels.motherTaluka")} value={profile.motherTaluka} />
-                <DetailItem label={t("viewProfile.labels.motherVillage")} value={profile.motherVillage} />
-                <DetailItem label={t("viewProfile.labels.motherRelativeSurname")} value={profile.motherRelativeSurname} />
+                <DetailItem label={t("viewProfile.labels.fatherName")}       value={profile.fatherName} />
+                <DetailItem label={t("viewProfile.labels.fatherOccupation")} value={profile.fatherOccupation} />
+                <DetailItem label={t("viewProfile.labels.motherName")}       value={profile.motherName} />
+                <DetailItem label={t("viewProfile.labels.motherOccupation")} value={profile.motherOccupation} />
+                <DetailItem label={t("viewProfile.labels.siblings")}         value={profile.siblings} />
+                <DetailItem label={t("viewProfile.labels.married")}          value={profile.siblingsMarried} />
+                <DetailItem label={t("viewProfile.labels.familyType")}       value={profile.familyType} />
+                <DetailItem label={t("viewProfile.labels.fatherVillage")}    value={profile.fatherVillage} />
+                <DetailItem label={t("viewProfile.labels.motherVillage")}    value={profile.motherVillage} />
+                <DetailItem label={t("viewProfile.labels.relativeSurname")}  value={profile.relativeSurname} />
+                <DetailItem label={t("viewProfile.labels.diet")}     value={profile.diet} />
               </div>
             </SectionCard>
+
+               {/* Contact — mobile kept in its own dedicated section, separate from Basic Details */}
+            {profile.mobile && (
+              <SectionCard icon={<Phone size={14} />} title={t("viewProfile.mobile") }>
+                <a
+                  href={`tel:${profile.mobile}`}
+                  className="inline-flex items-center gap-2.5 text-[#1c1917] no-underline hover:text-[#c2852a] transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: "#fdf3e3", border: "1px solid #f0ddb8" }}>
+                    <Phone size={15} className="text-[#c2852a]" />
+                  </span>
+                  <span className="text-[0.95rem] font-semibold tracking-wide">{profile.mobile}</span>
+                </a>
+              </SectionCard>
+            )}
+
 
             {/* Partner Preferences */}
             {(profile.partnerAgeMin || profile.partnerDesc) && (
               <SectionCard icon={<Heart size={14} />} title={t("viewProfile.partnerTitle")}>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-                  <DetailItem label={t("viewProfile.labels.ageRange")}        value={profile.partnerAgeMin && profile.partnerAgeMax ? `${profile.partnerAgeMin} – ${profile.partnerAgeMax}` : ""} />
                   <DetailItem
-                        label={t("viewProfile.labels.heightRange")}
-                        value={
-                          profile.partnerHeightMin && profile.partnerHeightMax
-                            ? `${formatHeight(profile.partnerHeightMin)} – ${formatHeight(profile.partnerHeightMax)}`
-                            : ""
-                        }
-                  />                  
+                    label={t("viewProfile.labels.ageRange")}
+                    value={profile.partnerAgeMin && profile.partnerAgeMax ? `${profile.partnerAgeMin} – ${profile.partnerAgeMax}` : ""}
+                  />
+                  <DetailItem
+                    label={t("viewProfile.labels.heightRange")}
+                    value={
+                      profile.partnerHeightMin && profile.partnerHeightMax
+                        ? `${formatHeight(profile.partnerHeightMin)} – ${formatHeight(profile.partnerHeightMax)}`
+                        : ""
+                    }
+                  />
                   <DetailItem label={t("viewProfile.labels.partnerMaritalStatus")} value={profile.partnerMaritalStatus} />
-                  <DetailItem label={t("viewProfile.labels.partnerReligion")}      value={profile.partnerReligion} />
-                  <DetailItem label={t("viewProfile.labels.partnerCaste")}         value={profile.partnerCaste} />
                   <DetailItem label={t("viewProfile.labels.partnerEducation")}     value={profile.partnerEducation} />
-                  <DetailItem label={t("viewProfile.labels.partnerIncome")}        value={profile.partnerIncome} />
-                  <DetailItem label={t("viewProfile.labels.partnerLocation")}      value={profile.partnerLocation} />
-                  <DetailItem label={t("viewProfile.labels.partnerDiet")}          value={profile.partnerDiet} />
-                  <DetailItem label={t("viewProfile.labels.partnerManglik")}       value={profile.partnerManglik} />
-                  <DetailItem label={t("viewProfile.labels.preferredSurname")}     value={profile.preferredSurname}/>
+                  <DetailItem label={t("viewProfile.labels.preferredSurname")}     value={profile.preferredSurname} />
                 </div>
                 {profile.partnerDesc && (
                   <div className="mt-4 pt-4 border-t border-[#f0ede9]">
                     <p className="text-[0.67rem] font-bold tracking-[0.06em] uppercase text-gray-400 mb-2">Description</p>
-                    <p className="text-gray-500 text-[0.87rem] leading-[1.75] m-0">{t("viewProfile.partnerDesc")}</p>
+                    <p className="text-gray-500 text-[0.87rem] leading-[1.75] m-0">{profile.partnerDesc}</p>
                   </div>
                 )}
               </SectionCard>

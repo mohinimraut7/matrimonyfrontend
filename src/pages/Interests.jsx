@@ -1,7 +1,7 @@
 import { useInterest } from "../context/InterestContext";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Heart, MapPin, Trash2 } from "lucide-react";
+import { Heart, MapPin, Trash2, GraduationCap, BookOpen } from "lucide-react";
 
 const AVATAR_BG = [
   ["#d4cfc9","#b8b0a6"],["#c9cfd4","#a6b0b8"],["#cfd4cc","#adb8a8"],
@@ -18,6 +18,15 @@ function AvatarPlaceholder({ name }) {
       </span>
     </div>
   );
+}
+
+// ── matches ViewProfile's formatHeight so "5-8" → "5'8" ──
+function formatHeight(raw) {
+  if (!raw) return "";
+  const [ft, inch] = String(raw).split("-");
+  if (!ft) return "";
+  if (inch !== undefined && inch !== "" && inch !== "0") return `${ft}'${inch}`;
+  return `${ft}`;
 }
 
 export default function Interests() {
@@ -80,12 +89,29 @@ export default function Interests() {
                 <h2 className="text-[1.05rem] font-bold text-[#1c1917] mb-0.5 cursor-pointer hover:text-[#c2852a]" style={{ fontFamily: "'Cormorant Garamond', serif" }} onClick={() => navigate(`/profile/${profile.id}`)}>
                   {profile.name}
                 </h2>
-                <p className="text-[0.71rem] text-gray-400 mb-2.5">{profile.age} yrs</p>
-                {profile.city && (
-                  <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem] mb-3">
-                    <MapPin size={10} className="text-[#c2852a]" /> {profile.city}
-                  </div>
-                )}
+
+                <p className="text-[0.71rem] text-gray-400 mb-2.5">
+                  {profile.age} yrs{formatHeight(profile.height) && ` · ${formatHeight(profile.height)}`}
+                </p>
+
+                <div className="flex flex-col gap-1.5 mb-3">
+                  {profile.city && (
+                    <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem]">
+                      <MapPin size={11} className="text-[#c2852a] flex-shrink-0" /> {profile.city}
+                    </div>
+                  )}
+                  {profile.education && (
+                    <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem]">
+                      <GraduationCap size={11} className="text-[#c2852a] flex-shrink-0" /> {profile.education}
+                    </div>
+                  )}
+                  {profile.caste && (
+                    <div className="flex items-center gap-1.5 text-gray-500 text-[0.74rem]">
+                      <BookOpen size={11} className="text-[#c2852a] flex-shrink-0" /> {profile.caste}
+                    </div>
+                  )}
+                </div>
+
                 <div className="h-px bg-[#f3efe9] mb-3" />
                 <div className="flex gap-1.5">
                   <button onClick={() => navigate(`/profile/${profile.id}`)} className="flex-1 py-1.5 px-2.5 rounded-lg border-none bg-[#1c1917] text-white text-[0.72rem] font-semibold flex items-center justify-center gap-1 tracking-wide hover:opacity-80 transition-opacity cursor-pointer">
