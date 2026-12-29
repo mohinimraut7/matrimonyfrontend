@@ -1867,7 +1867,10 @@ export default function CompleteProfile({ onClose }) {
       localStorage.setItem("user", JSON.stringify(result.user));
       saveProfile(data);
       setToast(true);
-      setTimeout(() => { setToast(false); if (onClose) onClose(); else navigate("/profile"); }, 2000);
+      // 🆕 सगळे steps पूर्ण (100%) आणि payment बाकी / plan संपला असेल तर payment page
+      const planActive = result.user.paymentStatus === "paid" && new Date(result.user.paymentExpiresAt || 0) > new Date();
+      const goToPayment = pct === 100 && !planActive;
+      setTimeout(() => { setToast(false); if (goToPayment) navigate("/payment"); else if (onClose) onClose(); else navigate("/profile"); }, 2000);
     } catch (err) {
       console.error("Profile save error:", err);
       setSaveError("Network error. Please check your connection.");

@@ -14,6 +14,9 @@ function Register() {
   const [error, setError] = useState("");
   const [mobileError, setMobileError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [successUserId, setSuccessUserId] = useState(null); // 🆕 Congratulations message
+  const [otpInfo, setOtpInfo] = useState(null); // 🆕 { mobile, dummyOtp } — OTP popup
+  const [otp, setOtp] = useState("");
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -31,6 +34,23 @@ function Register() {
     });
   };
 
+  // 🆕 Form submit → आधी mobile वर OTP
+  const sendOtp = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const res = await axiosInstance.post("/register/sendOtp", formData);
+      setOtp("");
+      setOtpInfo(res.data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // OTP verify → account तयार
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -55,9 +75,10 @@ function Register() {
       // console.log("Registered successfully:", data);
       // navigate("/login");
 
-      const res = await axiosInstance.post("/register", formData);
+      const res = await axiosInstance.post("/register", { ...formData, otp });
       console.log("Registered successfully:", res.data);
-      navigate("/login");
+      setOtpInfo(null);
+      setSuccessUserId(res.data.user.userName); // 🆕 message दाखवून OK वर /login
 
     } catch (err) {
       const message=err.response?.data?.message || "Registration failed. Please try again.";
@@ -77,6 +98,67 @@ function Register() {
 
   return (
     <>
+      {/* 🆕 Mobile OTP verification */}
+      {otpInfo && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/50">
+          <form role="dialog" aria-modal="true" onSubmit={handleSubmit}
+            className="w-full max-w-[380px] bg-white rounded-[20px] border border-[#ede8e1] shadow-[0_24px_64px_rgba(0,0,0,0.18)] px-8 py-7 text-center">
+            <h3 className="text-[1.7rem] font-bold text-[#c2852a] m-0 mb-2" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+              {t("register.otpTitle")}
+            </h3>
+            <p className="text-[0.85rem] text-gray-500 m-0 mb-4">
+              {t("forgot.otpSent", { mobile: otpInfo.mobile })}
+              {otpInfo.dummyOtp && (
+                <span className="block font-semibold text-[#c2852a]">{t("forgot.dummyOtp", { otp: otpInfo.dummyOtp })}</span>
+              )}
+            </p>
+            <input type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6}
+              value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+              aria-label={t("forgot.otpLabel")} placeholder={t("forgot.otpPlaceholder")}
+              className="w-full px-3.5 py-2.5 mb-3 rounded-xl text-[0.95rem] text-center text-[#1c1917] outline-none border-[1.5px] border-[#e5e0d8] bg-white focus:border-[#c2852a] focus:bg-[#fffdf9]" />
+            {error && (
+              <p className="text-red-500 text-[0.78rem] text-center mb-3 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={loading || otp.length < 6}
+              className="w-full py-3 rounded-xl border-none bg-[#1c1917] text-white text-[0.85rem] font-semibold tracking-wide cursor-pointer hover:opacity-80 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+              {loading ? t("forgot.loading") : `${t("register.otpVerifyBtn")} →`}
+            </button>
+            <div className="flex justify-between mt-4 text-[0.8rem] font-semibold">
+              <button type="button" disabled={loading} onClick={() => { setOtpInfo(null); setError(""); }}
+                className="text-gray-400 cursor-pointer hover:opacity-75">
+                {t("register.otpBack")}
+              </button>
+              <button type="button" disabled={loading} onClick={sendOtp}
+                className="text-[#c2852a] cursor-pointer hover:opacity-75">
+                {t("forgot.resend")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* 🆕 Congratulations message + User ID */}
+      {successUserId !== null && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/50">
+          <div role="dialog" aria-modal="true" className="w-full max-w-[380px] bg-white rounded-[20px] border border-[#ede8e1] shadow-[0_24px_64px_rgba(0,0,0,0.18)] px-8 py-7 text-center">
+            <h3 className="text-[1.7rem] font-bold text-[#c2852a] m-0 mb-2" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+              {t("register.congratsTitle")}
+            </h3>
+            <p className="text-[0.85rem] text-gray-500 m-0 mb-4">{t("register.congratsMessage")}</p>
+            <div className="bg-[#fdf3e3] border border-[#e8c98a] rounded-xl px-4 py-3 mb-5">
+              <p className="text-[0.7rem] font-bold tracking-[0.07em] uppercase text-gray-500 m-0 mb-1">{t("register.yourUserId")}</p>
+              <p className="text-[1.05rem] font-bold text-[#1c1917] m-0 break-all">{successUserId}</p>
+            </div>
+            <button type="button" autoFocus onClick={() => navigate("/login")}
+              className="w-full py-3 rounded-xl border-none bg-[#1c1917] text-white text-[0.85rem] font-semibold tracking-wide cursor-pointer hover:opacity-80 transition-all duration-150">
+              {t("register.congratsBtn")} →
+            </button>
+          </div>
+        </div>
+      )}
+
       <div
         className="fixed inset-0 bg-cover bg-center"
         style={{
@@ -121,7 +203,7 @@ function Register() {
           <div className="h-px bg-[#ede8e1]" />
 
           <div className="px-8 pt-6 pb-8 bg-[#f9f7f4]">
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={sendOtp}>
 
               <div className="grid grid-cols-2 gap-2.5 mb-4">
                 <div>

@@ -55,6 +55,8 @@ import Home from "../pages/Home";
 import About from "../pages/About";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
+import ForgotPassword from "../pages/ForgotPassword"; // 🆕
+import Payment from "../pages/Payment"; // 🆕
 import Profile from "../pages/Profile";
 import Matches from "../pages/Matches";
 import ViewProfile from "../pages/ViewProfile";
@@ -73,9 +75,17 @@ export default function AppRoutes() {
         <Route path="/about" element={<About />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route path="/profile" element={<Profile />} />
-        <Route path="/profile/:id" element={<ViewProfile />} />
+        <Route
+          path="/profile/:id"
+          element={
+            <ProtectedRoute>
+              <ViewProfile />
+            </ProtectedRoute>
+          }
+        />
 
         {/* ✅ /matches — protected route */}
         <Route
@@ -95,6 +105,14 @@ export default function AppRoutes() {
 
         {/* <Route path="/kundali" element={<KundaliMatching />} /> */}
         <Route path="/complete-profile" element={<CompleteProfile />} />
+        <Route
+          path="/payment"
+          element={
+            <ProtectedRoute>
+              <Payment />
+            </ProtectedRoute>
+          }
+        />
 
       </Route>
     </Routes>

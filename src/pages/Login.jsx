@@ -116,6 +116,11 @@ function Login() {
       navigate(redirectTo, { replace: true });
 
     } catch (err) {
+      // 🆕 3 महिन्यांनी password expire → reset page
+      if (err.response?.data?.code === "PASSWORD_EXPIRED") {
+        navigate("/forgot-password", { state: { expired: true, userName: formData.userName } });
+        return;
+      }
       const message = err.response?.data?.message || "Network error. Please check your connection.";
       setError(message);
       refreshCaptcha();
@@ -199,6 +204,14 @@ function Login() {
                   </button>
                 </div>
               </div>
+
+              {/* 🆕 Forgot / Reset password */}
+              <p className="text-right -mt-2 mb-4 text-[0.75rem]">
+                <span className="text-[#c2852a] font-semibold cursor-pointer hover:opacity-75 transition-opacity"
+                  onClick={() => navigate("/forgot-password")}>
+                  {t("login.forgotLink")}
+                </span>
+              </p>
 
               {/* ── CAPTCHA ── */}
               <div className="mb-5">
