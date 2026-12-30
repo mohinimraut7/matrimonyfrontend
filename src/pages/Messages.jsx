@@ -1,36 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import chatProfiles from "../data/chatProfiles";
-
-// Initial messages keyed by profile id
-const INITIAL_MESSAGES = {
-  1: [
-    { id: 1, from: "them", text: "Hi 👋" },
-    { id: 2, from: "them", text: "Hi, how are you?" },
-  ],
-  2: [
-    { id: 1, from: "them", text: "Hello!" },
-    { id: 2, from: "them", text: "Let's talk tomorrow 😊" },
-  ],
-  3: [
-    { id: 1, from: "them", text: "Hey there! Came across your profile 😊" },
-    { id: 2, from: "me",   text: "Hi Riya! Thanks for connecting." },
-    { id: 3, from: "them", text: "When are you free?" },
-  ],
-  4: [
-    { id: 1, from: "them", text: "Nice to meet you!" },
-    { id: 2, from: "me",   text: "Nice to meet you too 😊" },
-  ],
-  5: [
-    { id: 1, from: "them", text: "Hi! Loved your profile 🌸" },
-    { id: 2, from: "them", text: "Looking forward to it 😊" },
-  ],
-  6: [
-    { id: 1, from: "them", text: "Hello!" },
-    { id: 2, from: "them", text: "Sounds great!" },
-    { id: 3, from: "them", text: "When can we talk?" },
-  ],
-};
+import { useTranslation } from "react-i18next";
+import axiosInstance from "../services/axiosInstance";
 
 const EMOJI_LIST = [
   "😊","😼","🐭","😂","❤️","😍","🙏","😭","😘","👍","🥰","😁",
@@ -39,39 +10,122 @@ const EMOJI_LIST = [
   "🫶","💌","🤍","🌺","🎊","😏","🥂","🌹","💍","🫀",
 ];
 
+const BOT_ID = "bot"; // 🆕 automatic उत्तर देणारा assistant
+
 export default function Messages() {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const defaultId = id
-    ? chatProfiles.find(p => String(p.id) === String(id))?.id ?? chatProfiles[0]?.id
-    : chatProfiles[0]?.id;
+  const { t, i18n } = useTranslation();
 
-  const [selectedId, setSelectedId] = useState(defaultId);
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [chats, setChats] = useState([]);           // 🆕 server वरून
+  const [firstId, setFirstId] = useState();         // नवीन message ने list चा क्रम बदलला तरी उघडलेली chat तीच राहते
+  const [loading, setLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+  const [messages, setMessages] = useState([]);
+  const [botMessages, setBotMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const [search, setSearch] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
   const messagesEndRef = useRef(null);
   const emojiRef = useRef(null);
+  const requestNo = useRef(0); // जुना response आला तर दुर्लक्ष करण्यासाठी
 
-  const selectedProfile = chatProfiles.find(p => p.id === selectedId);
-  const filteredProfiles = chatProfiles.filter(p =>
+  // Mobile वर आधी list, निवडल्यावर chat. Desktop वर पहिली chat आपोआप उघडते.
+  const selectedId = id || (isMobile ? undefined : firstId);
+  const isBot = selectedId === BOT_ID;
+  const selectedRef = useRef(selectedId);
+  selectedRef.current = selectedId;
+  const allChats = [{ id: BOT_ID, name: t("chat.botName"), lastMessage: t("chat.botTag") }, ...chats];
+  const selectedProfile = allChats.find(p => p.id === selectedId);
+  const filteredProfiles = allChats.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase())
   );
-  const currentMessages = messages[selectedId] || [];
+  const currentMessages = isBot
+    ? [{ id: "greeting", from: "them", text: t("chat.botGreeting") }, ...botMessages]
+    : messages;
+  const lastMessageId = currentMessages[currentMessages.length - 1]?.id;
 
-  const sendMessage = () => {
-    if (!input.trim() || !selectedId) return;
-    setMessages(prev => ({
-      ...prev,
-      [selectedId]: [...(prev[selectedId] || []), { id: Date.now(), from: "me", text: input.trim() }],
-    }));
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // 🆕 निवडलेली chat + list दर 5 सेकंदांनी refresh
+  useEffect(() => {
+    let cancelled = false;
+    setMessages([]);
     setInput("");
-    setShowEmoji(false);
+    setError("");
+
+    const load = async () => {
+      if (document.hidden) return;
+      const current = ++requestNo.current;
+      try {
+        if (selectedId && selectedId !== BOT_ID) {
+          const { data } = await axiosInstance.get(`/chats/${selectedId}`);
+          if (!cancelled && current === requestNo.current) setMessages(data.messages);
+        }
+      } catch (err) {
+        console.error("Messages fetch error:", err);
+      }
+      try {
+        const { data } = await axiosInstance.get("/chats");
+        if (cancelled) return;
+        setChats(data.chats);
+        setFirstId(prev => prev ?? data.chats[0]?.id ?? BOT_ID);
+      } catch (err) {
+        console.error("Chats fetch error:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    load();
+    const timer = setInterval(load, 5000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [selectedId]);
+
+  const sendMessage = async (question) => {
+    const text = (question || input).trim();
+    if (!text || !selectedId || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      if (isBot) {
+        const { data } = await axiosInstance.post("/chatbot", { text, lang: i18n.language });
+        const time = Date.now();
+        setBotMessages(prev => [...prev, { id: `q${time}`, from: "me", text }, { id: `a${time}`, from: "them", text: data.reply }]);
+        if (selectedRef.current === selectedId) setInput("");
+        setShowEmoji(false);
+        return;
+      }
+      const { data } = await axiosInstance.post(`/chats/${selectedId}`, { text });
+      if (selectedRef.current !== selectedId) return; // दरम्यान दुसरी chat उघडली
+      requestNo.current++;
+      setMessages(prev => [...prev, data.message]);
+      setInput("");
+      setShowEmoji(false);
+    } catch (err) {
+      console.error("Message send error:", err);
+      setError(t("chat.sendError"));
+    } finally {
+      setSending(false);
+    }
   };
 
-  const handleKey = (e) => { if (e.key === "Enter") sendMessage(); };
+  const formatTime = (time) => {
+    if (!time) return "";
+    const d = new Date(time);
+    return d.toDateString() === new Date().toDateString()
+      ? d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+      : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  };
+
+  const handleKey = (e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) sendMessage(); };
   const addEmoji = (emoji) => setInput(prev => prev + emoji);
 
   useEffect(() => {
@@ -84,7 +138,7 @@ export default function Messages() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [currentMessages]);
+  }, [lastMessageId]);
 
   const getInitials = (name) =>
     name ? name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase() : "?";
@@ -97,14 +151,14 @@ export default function Messages() {
     }}>
       <div style={{
         display: "flex", width: "100%", maxWidth: "1100px",
-        height: "100%", gap: "16px", padding: "24px", boxSizing: "border-box",
+        height: "100%", gap: "16px", padding: isMobile ? "12px" : "24px", boxSizing: "border-box",
       }}>
 
         {/* ── LEFT PANEL ── */}
         <div style={{
-          width: "340px", flexShrink: 0, backgroundColor: "#fff",
+          width: isMobile ? "100%" : "340px", flexShrink: 0, backgroundColor: "#fff",
           borderRadius: "20px", border: "1px solid #e8e2d9",
-          display: "flex", flexDirection: "column", overflow: "hidden",
+          display: isMobile && selectedId ? "none" : "flex", flexDirection: "column", overflow: "hidden",
           boxShadow: "0 2px 16px rgba(0,0,0,0.06)",
         }}>
           <div style={{ padding: "24px 20px 16px" }}>
@@ -112,18 +166,18 @@ export default function Messages() {
               background: "none", border: "none", cursor: "pointer", color: "#888",
               fontSize: "13px", fontFamily: "sans-serif", padding: 0, marginBottom: "16px",
               display: "flex", alignItems: "center", gap: "6px",
-            }}>← Back</button>
+            }}>← {t("chat.back")}</button>
             <h2 style={{ fontFamily: "Georgia, serif", fontSize: "32px", fontWeight: "normal", color: "#1a1a1a", margin: "0 0 4px" }}>
-              Messages
+              {t("chat.title")}
             </h2>
             <p style={{ fontSize: "13px", color: "#999", fontFamily: "sans-serif", margin: "0 0 16px" }}>
-              Your recent conversations
+              {t("chat.subtitle")}
             </p>
             <div style={{ position: "relative" }}>
               <span style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#bbb", fontSize: "14px" }}>🔍</span>
               <input
                 value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Search conversations..."
+                placeholder={t("chat.search")}
                 style={{
                   width: "100%", boxSizing: "border-box", padding: "10px 14px 10px 34px",
                   borderRadius: "10px", border: "1px solid #e8e2d9", backgroundColor: "#faf8f5",
@@ -144,7 +198,7 @@ export default function Messages() {
               return (
                 <div key={profile.id}>
                   <div
-                    onClick={() => setSelectedId(profile.id)}
+                    onClick={() => navigate(`/chats/${profile.id}`, { replace: !!id })}
                     style={{
                       display: "flex", alignItems: "center", gap: "12px",
                       padding: "14px 20px", cursor: "pointer",
@@ -174,7 +228,7 @@ export default function Messages() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <span style={{ fontFamily: "Georgia, serif", fontSize: "15px", color: "#1a1a1a" }}>{profile.name}</span>
-                        <span style={{ fontSize: "11px", color: "#bbb", fontFamily: "sans-serif" }}>{profile.time || ""}</span>
+                        <span style={{ fontSize: "11px", color: "#bbb", fontFamily: "sans-serif" }}>{formatTime(profile.time)}</span>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "3px" }}>
                         <p style={{
@@ -198,13 +252,16 @@ export default function Messages() {
                 </div>
               );
             })}
+            {!loading && chats.length === 0 && (
+              <p style={{ padding: "20px", fontSize: "13px", color: "#999", fontFamily: "sans-serif", textAlign: "center" }}>{t("chat.empty")}</p>
+            )}
           </div>
         </div>
 
         {/* ── RIGHT PANEL ── */}
         <div style={{
-          flex: 1, backgroundColor: "#fff", borderRadius: "20px",
-          border: "1px solid #e8e2d9", display: "flex", flexDirection: "column",
+          flex: 1, minWidth: 0, backgroundColor: "#fff", borderRadius: "20px",
+          border: "1px solid #e8e2d9", display: isMobile && !selectedId ? "none" : "flex", flexDirection: "column",
           overflow: "hidden", boxShadow: "0 2px 16px rgba(0,0,0,0.06)",
         }}>
           {selectedProfile ? (
@@ -214,6 +271,11 @@ export default function Messages() {
                 padding: "16px 24px", borderBottom: "1px solid #f0ece4",
                 display: "flex", alignItems: "center", gap: "14px", backgroundColor: "#fff",
               }}>
+                {isMobile && (
+                  <button onClick={() => navigate("/chats", { replace: true })} aria-label={t("chat.back")} style={{
+                    background: "none", border: "none", cursor: "pointer", color: "#888", fontSize: "18px", padding: 0,
+                  }}>←</button>
+                )}
                 <div style={{ position: "relative", flexShrink: 0 }}>
                   <div style={{
                     width: "48px", height: "48px", borderRadius: "50%",
@@ -235,12 +297,12 @@ export default function Messages() {
                     {selectedProfile.online && <span style={{ color: "#4caf7d", fontWeight: "600" }}>● Online</span>}
                     {selectedProfile.online && <span style={{ color: "#ddd" }}>|</span>}
                     <span style={{ color: "#aaa" }}>
-                      {[selectedProfile.location, selectedProfile.profession].filter(Boolean).join(" · ") || "India"}
+                      {isBot ? t("chat.botTag") : [selectedProfile.city, selectedProfile.education].filter(Boolean).join(" · ") || "India"}
                     </span>
                   </div>
                 </div>
-                <div style={{ marginLeft: "auto" }}>
-                  <button style={{
+                {!isBot && <div style={{ marginLeft: "auto" }}>
+                  <button onClick={() => navigate(`/profile/${selectedProfile.id}`)} style={{
                     background: "none", border: "1.5px solid #e8e2d9", borderRadius: "50%",
                     width: "38px", height: "38px", cursor: "pointer",
                     display: "flex", alignItems: "center", justifyContent: "center",
@@ -249,7 +311,7 @@ export default function Messages() {
                     onMouseEnter={e => e.currentTarget.style.borderColor = "#c8a96e"}
                     onMouseLeave={e => e.currentTarget.style.borderColor = "#e8e2d9"}
                   >♥</button>
-                </div>
+                </div>}
               </div>
 
               {/* Messages Area */}
@@ -279,14 +341,28 @@ export default function Messages() {
                       fontSize: "14px", fontFamily: "sans-serif", lineHeight: "1.5",
                       border: msg.from === "them" ? "1px solid #ede8e0" : "none",
                       boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
+                      overflowWrap: "anywhere",
                     }}>{msg.text}</div>
                   </div>
                 ))}
+                {/* 🆕 Bot चे तयार प्रश्न */}
+                {isBot && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", paddingLeft: "36px" }}>
+                    {t("chat.botQuestions", { returnObjects: true }).map(q => (
+                      <button key={q} disabled={sending} onClick={() => sendMessage(q)} style={{
+                        background: "#fdf6ec", border: "1px solid #c8a96e", borderRadius: "18px",
+                        padding: "7px 14px", fontSize: "12px", fontFamily: "sans-serif", color: "#8a5a12", cursor: "pointer",
+                      }}>{q}</button>
+                    ))}
+                  </div>
+                )}
                 <div ref={messagesEndRef} />
               </div>
 
               {/* Input Area */}
               <div style={{ padding: "12px 20px", backgroundColor: "#fff", borderTop: "1px solid #f0ece4" }}>
+
+                {error && <p style={{ color: "#ef4444", fontSize: "12px", fontFamily: "sans-serif", margin: "0 0 8px" }}>{error}</p>}
 
                 {/* Emoji Picker */}
                 {showEmoji && (
@@ -326,15 +402,17 @@ export default function Messages() {
                     value={input}
                     onChange={e => setInput(e.target.value)}
                     onKeyDown={handleKey}
-                    placeholder={`Message ${selectedProfile.name.split(" ")[0]}...`}
+                    placeholder={t("chat.placeholder")}
+                    maxLength={1000}
                     style={{
-                      flex: 1, border: "1px solid #e8e2d9", borderRadius: "24px",
+                      flex: 1, minWidth: 0, border: "1px solid #e8e2d9", borderRadius: "24px",
                       padding: "11px 18px", fontSize: "14px", fontFamily: "sans-serif",
                       color: "#333", outline: "none", backgroundColor: "#faf8f5",
                     }}
                   />
                   <button
-                    onClick={sendMessage}
+                    onClick={() => sendMessage()}
+                    disabled={sending}
                     style={{
                       backgroundColor: "#1a1a1a", color: "#fff", border: "none",
                       borderRadius: "50%", width: "44px", height: "44px",
@@ -352,7 +430,7 @@ export default function Messages() {
             <div style={{
               flex: 1, display: "flex", alignItems: "center", justifyContent: "center",
               color: "#bbb", fontFamily: "sans-serif", fontSize: "15px",
-            }}>Select a conversation to start chatting</div>
+            }}>{loading ? "" : t("chat.select")}</div>
           )}
         </div>
       </div>

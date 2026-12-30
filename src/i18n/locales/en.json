@@ -358,7 +358,23 @@
     "viewBtn": "View",
     "removeBtn": "Remove"
   },
+  "chat": {
+    "botName": "Jodidar Assistant",
+    "botTag": "Automatic replies",
+    "botGreeting": "Namaskar! I'm an automatic assistant. Ask me about using this website, or choose a question below.",
+    "botQuestions": ["When does my plan expire?", "How do I send an interest?", "How does shortlist work?", "Who can see my profile?", "How do I edit my profile?"],
+    "back": "Back",
+    "title": "Messages",
+    "subtitle": "Your recent conversations",
+    "search": "Search conversations...",
+    "empty": "Profiles you send interest to, or who send you interest, will appear here.",
+    "select": "Select a conversation to start chatting",
+    "placeholder": "Type a message...",
+    "sendError": "Message could not be sent. Please try again."
+  },
   "interests": {
+    "receivedTitle": "Interests Received",
+    "receivedBadge": "Interested in You",
     "emptyTitle": "No Interests Sent",
     "emptyDesc": "Profiles you send interest to will appear here.",
     "browseBtn": "Browse Matches →",
@@ -458,6 +474,7 @@
     "cancelBtn": "Cancel"
   },
   "lockOverlay": {
+    "payDesc": "Complete the payment to view full profile details.",
     "title": "Unlock full profile",
     "desc": "Send interest or upgrade to view complete details",
     "unlockBtn": "Unlock Now"

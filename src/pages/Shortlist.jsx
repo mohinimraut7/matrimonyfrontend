@@ -30,9 +30,11 @@ function formatHeight(raw) {
 }
 
 export default function Shortlist() {
-  const { shortlist, removeFromShortlist } = useShortlist();
+  const { shortlist, removeFromShortlist, shortlistLoading } = useShortlist();
   const navigate = useNavigate();
   const { t } = useTranslation();
+
+  if (shortlistLoading) return <div className="min-h-screen" />; // 🆕
 
   return (
     <>

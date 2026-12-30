@@ -579,7 +579,9 @@ const activeFilterCount = maritalStatus.length + castes.length + cities.length +
 
     age: u.dob
       ? Math.floor((new Date() - new Date(u.dob)) / 31557600000)
-      : null,
+      : u.age ?? null, // 🆕 payment नसेल तर server फक्त age देतो
+
+    limited: !!res.data.limited, // 🆕
 
     height: u.height || "",
 
@@ -815,7 +817,7 @@ function ProfileCard({ profile: p, onView, connectLabel }) {
             { icon: <MapPin size={15} />,    text: `${p.city || "City not specified"} ${p.country || ""}` },
             { icon: <Briefcase size={15} />, text: p.education || "Education not specified" },
             { icon: <BookOpen size={15} />, text: p.caste || "Caste not specified" },
-          ].map(({ icon, text }, i) => (
+          ].filter((_, i) => !p.limited || i === 1 /* 🆕 payment नसेल तर फक्त education */).map(({ icon, text }, i) => (
             <div key={i} className="flex items-center gap-1.5 text-gray-500 text-[0.74rem]">
               <span className="text-[#c2852a] flex-shrink-0">{icon}</span>
               <span className="overflow-hidden text-ellipsis whitespace-nowrap">{text}</span>

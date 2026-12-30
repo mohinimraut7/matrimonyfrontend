@@ -351,7 +351,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   MapPin, Briefcase, GraduationCap, Heart, ArrowLeft,
-  Star, User, Users, Phone
+  Star, User, Users, Phone, Lock
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShortlist } from "../context/ShortlistContext";
@@ -450,7 +450,8 @@ export default function ViewProfile() {
           name: (u.firstName && u.lastName)
             ? `${u.firstName.charAt(0).toUpperCase() + u.firstName.slice(1).toLowerCase()} ${u.lastName.charAt(0).toUpperCase() + u.lastName.slice(1).toLowerCase()}`
             : u.fullName || u.userName,
-          age:             u.dob ? Math.floor((new Date() - new Date(u.dob)) / 31557600000) : null,
+          limited:         !!res.data.limited, // 🆕 payment नसेल तर मर्यादित माहिती
+          age:             u.dob ? Math.floor((new Date() - new Date(u.dob)) / 31557600000) : u.age ?? null,
           dob:             u.dob ? new Date(u.dob).toLocaleDateString("en-IN") : "",
           height:          u.height || "",
           weight:          u.weight || "",
@@ -567,10 +568,10 @@ export default function ViewProfile() {
                   style={{ fontFamily: "'Cormorant Garamond', serif" }}>
                   {profile.name}{profile.age ? `, ${profile.age}` : ""}
                 </h1>
-                <div className="flex items-center gap-1 text-white/55 text-[0.78rem]">
+                {!profile.limited && <div className="flex items-center gap-1 text-white/55 text-[0.78rem]">
                   <MapPin size={12} />
                   <span>{[profile.city, profile.currentState].filter(Boolean).join(", ")}</span>
-                </div>
+                </div>}
               </div>
 
               {/* Tag pills */}
@@ -625,7 +626,24 @@ export default function ViewProfile() {
             </div>
           </div>
 
-          {/* ── RIGHT COLUMN ── */}
+          {/* 🆕 Payment नसेल तर फक्त qualification + payment button */}
+          {profile.limited ? (
+            <div className="flex flex-col gap-5">
+              {profile.education && (
+                <SectionCard icon={<GraduationCap size={14} />} title={t("viewProfile.educationTitle")}>
+                  <DetailItem label={t("viewProfile.labels.education")} value={profile.education} />
+                </SectionCard>
+              )}
+              <SectionCard icon={<Lock size={14} />} title={t("lockOverlay.title")}>
+                <p className="text-gray-500 text-[0.87rem] leading-[1.75] m-0 mb-4">{t("lockOverlay.payDesc")}</p>
+                <button onClick={() => navigate("/payment")}
+                  className="px-6 py-2.5 bg-[#1c1917] text-white border-none rounded-xl text-[0.82rem] font-semibold cursor-pointer hover:opacity-80 transition-opacity tracking-wide">
+                  {t("lockOverlay.unlockBtn")}
+                </button>
+              </SectionCard>
+            </div>
+          ) : (
+          /* ── RIGHT COLUMN ── */
           <div className="flex flex-col gap-5">
 
             {/* About */}
@@ -745,6 +763,7 @@ export default function ViewProfile() {
             )}
 
           </div>
+          )}
         </div>
       </div>
     </div>

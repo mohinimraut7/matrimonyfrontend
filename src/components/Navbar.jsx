@@ -210,7 +210,8 @@ export default function Navbar() {
   const { t, i18n } = useTranslation();
 
   const { shortlist } = useShortlist();
-  const { interests } = useInterest();
+  const { interests: sentInterests, receivedInterests } = useInterest();
+  const interests = [...sentInterests, ...receivedInterests]; // 🆕 पाठवलेले + आलेले
 
   // ✅ ALL profile values declared FIRST before any usage
   const { profileData, resetProfile, profileLoading, isLoggedIn: contextLoggedIn } = useProfile();

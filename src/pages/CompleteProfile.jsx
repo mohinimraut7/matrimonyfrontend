@@ -1859,7 +1859,7 @@ export default function CompleteProfile({ onClose }) {
 
       const response = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/users/${userId}/profile`,
-        { method: "PATCH", body: formData }
+        { method: "PATCH", body: formData, headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } } // 🆕 login token
       );
       const result = await response.json();
       if (!response.ok) { setSaveError(result.message || "Profile save failed. Please try again."); setSaving(false); return; }

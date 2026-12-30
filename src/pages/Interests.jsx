@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useInterest } from "../context/InterestContext";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,11 +31,16 @@ function formatHeight(raw) {
 }
 
 export default function Interests() {
-  const { interests, removeInterest } = useInterest();
+  const { interests, receivedInterests, removeInterest, refetchInterests, interestLoading } = useInterest();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  if (interests.length === 0) {
+  // 🆕 page उघडल्यावर नवीन आलेले interest दिसण्यासाठी
+  useEffect(() => { refetchInterests(); }, [refetchInterests]);
+
+  if (interestLoading) return <div className="min-h-screen" />;
+
+  if (interests.length === 0 && receivedInterests.length === 0) {
     return (
       <div className="min-h-screen  flex items-center justify-center mt-12">
         <div className="text-center p-12 bg-white border border-[#ede8e1] rounded-2xl shadow max-w-[340px]">
@@ -53,25 +59,33 @@ export default function Interests() {
     );
   }
 
+  // 🆕 मला आलेले आणि मी पाठवलेले — दोन्हीसाठी तेच cards
+  const sections = [
+    { key: "received", list: receivedInterests, title: t("interests.receivedTitle"), badge: t("interests.receivedBadge"), canRemove: false },
+    { key: "sent", list: interests, title: t("interests.title"), badge: t("interests.badge"), canRemove: true },
+  ].filter(section => section.list.length > 0);
+
   return (
     <div className="min-h-screen px-6 pt-10 pb-16 mt-12">
       <div className="max-w-[1200px] mx-auto">
 
+        {sections.map(({ key, list, title, badge, canRemove }) => (
+        <div key={key} className="mb-12 last:mb-0">
         <div className="flex items-end justify-between mb-8 pb-6 border-b border-[#ede8e1]">
           <div>
             <span className="block text-[0.7rem] font-bold tracking-[0.12em] uppercase text-[#c2852a] mb-1">{t("interests.tag")}</span>
             <h1 className="text-[clamp(1.7rem,3vw,2.2rem)] font-bold text-[#1c1917]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-              {t("interests.title")}
+              {title}
             </h1>
             <p className="text-[0.78rem] text-gray-400 mt-1">
-              <span className="font-semibold text-gray-700">{interests.length}</span>{" "}
-              {interests.length === 1 ? t("interests.profile") : t("interests.profiles")}
+              <span className="font-semibold text-gray-700">{list.length}</span>{" "}
+              {list.length === 1 ? t("interests.profile") : t("interests.profiles")}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
-          {interests.map(profile => (
+          {list.map(profile => (
             <div key={profile.id} className="bg-white border border-[#ede8e1] rounded-2xl overflow-hidden shadow hover:-translate-y-1 transition-all">
               <div className="relative h-[200px] bg-[#f0ece7] cursor-pointer" onClick={() => navigate(`/profile/${profile.id}`)}>
                 {profile.photo ? (
@@ -81,7 +95,7 @@ export default function Interests() {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[rgba(28,25,23,0.3)] to-transparent" />
                 <div className="absolute top-2.5 left-2.5 flex items-center gap-1 bg-[#c2852a] text-white text-[0.62rem] font-bold px-2.5 py-[3px] rounded-full tracking-wide">
-                  <Heart size={8} fill="white" /> {t("interests.badge")}
+                  <Heart size={8} fill="white" /> {badge}
                 </div>
               </div>
 
@@ -117,14 +131,16 @@ export default function Interests() {
                   <button onClick={() => navigate(`/profile/${profile.id}`)} className="flex-1 py-1.5 px-2.5 rounded-lg border-none bg-[#1c1917] text-white text-[0.72rem] font-semibold flex items-center justify-center gap-1 tracking-wide hover:opacity-80 transition-opacity cursor-pointer">
                     <Heart size={11} fill="white" /> {t("interests.viewBtn")}
                   </button>
-                  <button onClick={() => removeInterest(profile.id)} className="py-1.5 px-3 rounded-lg border border-red-200 bg-red-50 text-red-500 text-[0.72rem] font-semibold flex items-center justify-center gap-1 hover:bg-red-100 hover:border-red-400 transition-all cursor-pointer">
+                  {canRemove && <button onClick={() => removeInterest(profile.id)} className="py-1.5 px-3 rounded-lg border border-red-200 bg-red-50 text-red-500 text-[0.72rem] font-semibold flex items-center justify-center gap-1 hover:bg-red-100 hover:border-red-400 transition-all cursor-pointer">
                     <Trash2 size={11} /> {t("interests.removeBtn")}
-                  </button>
+                  </button>}
                 </div>
               </div>
             </div>
           ))}
         </div>
+        </div>
+        ))}
 
       </div>
     </div>
